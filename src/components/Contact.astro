@@ -1,0 +1,25 @@
+---
+// Contact details from content/contact.md, shared by both sites.
+import { render } from 'astro:content';
+import { lirePage } from '../lib/contenu';
+
+const page = await lirePage('contact');
+const { Content } = await render(page);
+const { email, liens } = page.data;
+---
+
+<div class="texte"><Content /></div>
+{email && <p><a class="email souligne" href={`mailto:${email}`}>{email}</a></p>}
+{
+  liens.length > 0 && (
+    <ul class="contact-liens">
+      {liens.map((l) => (
+        <li>
+          <a class="souligne" href={l.url}>
+            {l.nom}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

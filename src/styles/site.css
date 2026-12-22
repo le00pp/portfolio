@@ -1,0 +1,393 @@
+/* Site 1. Change these values to restyle the whole site. */
+:root {
+  color-scheme: light;
+  --fond: #fff;
+  --encre: #111;
+  --gris: #666;
+  --trait: #d9d9d9;
+  --marge: clamp(16px, 3vw, 48px);
+  --vide: clamp(56px, 9vw, 140px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font: 400 17px/1.5 'Archivo Variable', Arial, sans-serif;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 4px;
+}
+h1,
+h2,
+.grand {
+  font-weight: 700;
+  font-stretch: 115%;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+h1 {
+  font-size: clamp(40px, 7.5vw, 112px);
+}
+h2,
+.grand {
+  font-size: clamp(28px, 4vw, 60px);
+}
+/* Read by screen readers only */
+.hors-ecran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.meta {
+  color: var(--gris);
+}
+.texte {
+  max-width: 62ch;
+}
+.texte p + p {
+  margin-top: 1em;
+}
+.texte a,
+.souligne {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* Header and footer */
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 32px;
+  padding: 12px var(--marge);
+}
+.tete a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.tete .nom {
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+}
+.tete ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(18px, 2.4vw, 36px);
+}
+.tete li a:hover,
+.tete li a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 2px;
+}
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-top: var(--vide);
+  padding: 28px var(--marge) 40px;
+  border-top: 1px solid var(--trait);
+}
+.pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.pied a:hover {
+  text-decoration: underline;
+}
+
+/* Home: large featured projects */
+.vedettes {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--vide) clamp(16px, 2vw, 32px);
+}
+.vedette {
+  grid-column: span 6;
+}
+.vedette:first-child {
+  grid-column: 1 / -1;
+}
+.vedette:nth-child(4n + 2) {
+  grid-column: span 7;
+  padding-left: var(--marge);
+}
+.vedette:nth-child(4n + 3) {
+  grid-column: span 5;
+  padding-right: var(--marge);
+}
+.vedette:nth-child(4n) {
+  grid-column: span 5;
+  padding-left: var(--marge);
+}
+.vedette:nth-child(4n + 5) {
+  grid-column: span 7;
+  padding-right: var(--marge);
+}
+/* A project left alone on the last row takes the full width. */
+.vedette:nth-child(even):last-child {
+  grid-column: 1 / -1;
+  padding-inline: var(--marge);
+}
+.vedette .image {
+  overflow: hidden;
+  background: #eee;
+  height: clamp(300px, 46vw, 760px);
+}
+.vedette:first-child .image {
+  height: min(78svh, 62vw);
+  min-height: 340px;
+}
+.vedette img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vedette .legende {
+  display: grid;
+  gap: 6px;
+  padding-top: 18px;
+}
+.vedette:first-child .legende {
+  padding-inline: var(--marge);
+}
+.vedette:first-child .grand {
+  font-size: clamp(40px, 7.5vw, 112px);
+}
+.vedette a:hover .grand {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
+}
+.suite {
+  padding: var(--vide) var(--marge) 0;
+}
+
+/* Index: text list, with the photo shown beside it on large screens */
+.page {
+  padding: clamp(28px, 5vw, 72px) var(--marge) 0;
+}
+.page > h1 {
+  margin-bottom: clamp(28px, 5vw, 72px);
+}
+.index {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(24px, 4vw, 72px);
+}
+.index li {
+  border-top: 1px solid var(--trait);
+}
+.index li:last-child {
+  border-bottom: 1px solid var(--trait);
+}
+.index li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: 18px 0;
+}
+.index .vignette {
+  display: none;
+}
+.index li a:hover .grand,
+.index li a:focus-visible .grand {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
+}
+.apercu {
+  position: sticky;
+  top: 24px;
+  height: min(70svh, 620px);
+}
+.apercu img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+.apercu img[data-actif] {
+  visibility: visible;
+}
+.bloc-contact {
+  display: grid;
+  gap: 16px;
+  margin-top: var(--vide);
+}
+.contact-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+.contact-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.email {
+  font-size: clamp(22px, 4vw, 60px);
+  overflow-wrap: anywhere;
+}
+
+/* Project page */
+.heros img {
+  width: 100%;
+  height: min(82svh, 66vw);
+  min-height: 320px;
+  object-fit: cover;
+}
+.fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(24px, 4vw, 72px);
+  padding: clamp(24px, 4vw, 56px) var(--marge) var(--vide);
+}
+.fiche h1 {
+  grid-column: 1 / -1;
+}
+.fiche .texte {
+  font-size: clamp(18px, 1.5vw, 22px);
+}
+.faits {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.faits dt {
+  color: var(--gris);
+  font-size: 15px;
+}
+.galerie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(12px, 1.6vw, 24px);
+  padding-inline: var(--marge);
+}
+/* Photos share each row according to their own proportions, never cropped. */
+.galerie li {
+  flex: var(--ratio) 1 calc(var(--ratio) * clamp(220px, 34vw, 560px));
+  max-width: calc(var(--ratio) * 92svh);
+}
+.galerie img {
+  width: 100%;
+}
+.suivant {
+  display: grid;
+  gap: 8px;
+  padding: var(--vide) var(--marge) 0;
+}
+.suivant a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+}
+
+/* Gear */
+.materiel {
+  display: grid;
+  gap: 0;
+  margin-top: 48px;
+}
+.materiel section {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 12px clamp(24px, 4vw, 72px);
+  padding: 24px 0;
+  border-top: 1px solid var(--trait);
+}
+.materiel h2 {
+  font-size: clamp(24px, 2.6vw, 38px);
+}
+.materiel li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 6px 0;
+}
+
+@media (max-width: 760px) {
+  .vedettes .vedette {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+  .vedettes .vedette .legende {
+    padding-inline: var(--marge);
+  }
+  .vedette .image {
+    height: 72vw;
+  }
+  .index,
+  .fiche,
+  .materiel section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apercu {
+    display: none;
+  }
+  .index li a {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 2px 16px;
+    padding: 14px 0;
+  }
+  .index .vignette {
+    display: block;
+    grid-row: span 2;
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+  }
+  .galerie li {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}

@@ -1,0 +1,27 @@
+---
+// Gear list from content/materiel.md, shared by both sites.
+import { render } from 'astro:content';
+import { lirePage } from '../lib/contenu';
+
+const page = await lirePage('materiel');
+const { Content } = await render(page);
+---
+
+<div class="texte"><Content /></div>
+<div class="materiel">
+  {
+    page.data.groupes.map((g) => (
+      <section>
+        <h2>{g.nom}</h2>
+        <ul>
+          {g.objets.map((o) => (
+            <li>
+              <span>{o.nom}</span>
+              {o.note && <span class="meta">{o.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

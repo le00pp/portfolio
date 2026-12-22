@@ -1,0 +1,64 @@
+---
+// Original icons for the console home screen.
+interface Props {
+  nom: 'projets' | 'materiel' | 'contact' | 'a-propos' | 'site';
+}
+const { nom } = Astro.props;
+---
+
+<svg viewBox="0 0 64 64" aria-hidden="true">
+  {
+    nom === 'projets' && (
+      <>
+        <rect x="14" y="8" width="42" height="34" rx="5" fill="#fff" opacity=".55" />
+        <rect x="6" y="17" width="46" height="38" rx="5" fill="#fff" />
+        <rect x="11" y="22" width="36" height="25" rx="2" fill="#ffd9a0" />
+        <circle cx="38" cy="29" r="4" fill="#ee7b30" />
+        <path d="M11 47V41l10-10 9 9 5-4 12 11z" fill="#b34a17" />
+      </>
+    )
+  }
+  {
+    nom === 'materiel' && (
+      <>
+        <path d="M22 16l4-6h12l4 6h10a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="#fff" />
+        <circle cx="32" cy="35" r="14" fill="#1d4f91" />
+        <circle cx="32" cy="35" r="8.5" fill="#6db4f2" />
+        <circle cx="28.5" cy="31.5" r="3" fill="#fff" />
+        <circle cx="51" cy="23" r="2.5" fill="#1d4f91" />
+      </>
+    )
+  }
+  {
+    nom === 'contact' && (
+      <>
+        <rect x="6" y="14" width="52" height="37" rx="6" fill="#fff" />
+        <path d="M9 48l17-16M55 48L38 32" stroke="#8fd0a5" stroke-width="3" fill="none" />
+        <path d="M8 18l20 17a6 6 0 0 0 8 0l20-17" stroke="#1f7a43" stroke-width="4" fill="none" stroke-linejoin="round" />
+      </>
+    )
+  }
+  {
+    nom === 'a-propos' && (
+      <>
+        <circle cx="32" cy="22" r="13" fill="#fff" />
+        <path d="M8 57c0-13 10-20 24-20s24 7 24 20z" fill="#fff" />
+        <circle cx="27" cy="22" r="2.2" fill="#a52d62" />
+        <circle cx="37" cy="22" r="2.2" fill="#a52d62" />
+        <path d="M27 27.5q5 4 10 0" stroke="#a52d62" stroke-width="2.4" fill="none" stroke-linecap="round" />
+      </>
+    )
+  }
+  {
+    nom === 'site' && (
+      <>
+        <rect x="5" y="10" width="54" height="44" rx="6" fill="#fff" />
+        <path d="M5 21V16a6 6 0 0 1 6-6h42a6 6 0 0 1 6 6v5z" fill="#9aa4ad" />
+        <circle cx="12" cy="15.5" r="2" fill="#fff" />
+        <circle cx="19" cy="15.5" r="2" fill="#fff" />
+        <rect x="11" y="27" width="25" height="21" rx="2" fill="#39424a" />
+        <path d="M41 29h12M41 36h12M41 43h8" stroke="#39424a" stroke-width="3" stroke-linecap="round" />
+      </>
+    )
+  }
+</svg>

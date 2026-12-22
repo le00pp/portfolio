@@ -1,0 +1,13 @@
+---
+import Enseigne from '../../components/ds/Enseigne.astro';
+import Materiel from '../../components/Materiel.astro';
+import Console from '../../layouts/Console.astro';
+import { lirePage } from '../../lib/contenu';
+
+const { data } = await lirePage('materiel');
+---
+
+<Console titre={data.titre}>
+  <Enseigne slot="haut" app="materiel" titre={data.titre} />
+  <Materiel />
+</Console>

@@ -1,0 +1,68 @@
+---
+// Two screens: slot "haut" is the top one, the default slot is the bottom one.
+import '@fontsource/m-plus-rounded-1c/latin-500.css';
+import '@fontsource/m-plus-rounded-1c/latin-800.css';
+import '../styles/console.css';
+import { lien, lirePage } from '../lib/contenu';
+
+interface Props {
+  titre?: string;
+  description?: string;
+  /** Page the "Retour" button goes to, when it isn't the home screen. */
+  retour?: string;
+}
+const { data: site } = await lirePage('site');
+const nom = site.nom ?? site.titre;
+const { titre, description = site.accroche, retour } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{titre ? `${titre} · ${nom}` : `${nom}, version console`}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/svg+xml" href={lien('/favicon.svg')} />
+  </head>
+  <body>
+    <div class="ecran haut">
+      <div class="etat">
+        <span>{nom}</span>
+        <time data-heure></time>
+      </div>
+      <div class="scene"><slot name="haut" /></div>
+    </div>
+    <main class="ecran bas">
+      <div class="contenu"><slot /></div>
+      <nav class="commandes" aria-label="Commandes">
+        <slot name="commandes">
+          <a href={lien('/ds/')} data-accueil>Accueil</a>
+          {retour && <a href={retour}>Retour</a>}
+        </slot>
+      </nav>
+    </main>
+  </body>
+</html>
+
+<script>
+  const heure = document.querySelector<HTMLTimeElement>('[data-heure]');
+  const regler = () => {
+    if (!heure) return;
+    heure.textContent = new Date().toLocaleString('fr-FR', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+  regler();
+  setInterval(regler, 10_000);
+
+  // Escape goes back, like the console's B button.
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelector<HTMLAnchorElement>('.commandes a[data-accueil] ~ a, .commandes a[data-accueil]:last-child')?.click();
+  });
+</script>

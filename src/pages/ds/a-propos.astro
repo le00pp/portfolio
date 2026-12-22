@@ -1,0 +1,14 @@
+---
+import { render } from 'astro:content';
+import Enseigne from '../../components/ds/Enseigne.astro';
+import Console from '../../layouts/Console.astro';
+import { lirePage } from '../../lib/contenu';
+
+const page = await lirePage('a-propos');
+const { Content } = await render(page);
+---
+
+<Console titre={page.data.titre}>
+  <Enseigne slot="haut" app="a-propos" titre={page.data.titre} />
+  <div class="texte"><Content /></div>
+</Console>

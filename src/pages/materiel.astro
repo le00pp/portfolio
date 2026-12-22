@@ -1,0 +1,14 @@
+---
+import Materiel from '../components/Materiel.astro';
+import Site from '../layouts/Site.astro';
+import { lirePage } from '../lib/contenu';
+
+const { data } = await lirePage('materiel');
+---
+
+<Site titre={data.titre}>
+  <div class="page">
+    <h1>{data.titre}</h1>
+    <Materiel />
+  </div>
+</Site>

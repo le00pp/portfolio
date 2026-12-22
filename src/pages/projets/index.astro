@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import Contact from '../../components/Contact.astro';
+import Site from '../../layouts/Site.astro';
+import { lien, lireProjets } from '../../lib/contenu';
+
+const projets = await lireProjets();
+---
+
+<Site titre="Index">
+  <div class="page">
+    <h1>Index</h1>
+    <div class="index">
+      <ul>
+        {
+          projets.map((p) => (
+            <li>
+              <a href={lien(`/projets/${p.id}/`)} data-projet={p.id}>
+                <Image class="vignette" src={p.couverture.image} alt="" width={288} />
+                <h2 class="grand">{p.data.titre}</h2>
+                <p class="meta">{[p.data.lieu, p.annee].filter(Boolean).join(', ')}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div aria-hidden="true">
+        <div class="apercu">
+          {
+            projets.map((p, i) => (
+              <Image
+                src={p.couverture.image}
+                alt=""
+                widths={[640, 1080]}
+                sizes="40vw"
+                data-apercu={p.id}
+                data-actif={i === 0 ? '' : undefined}
+              />
+            ))
+          }
+        </div>
+      </div>
+    </div>
+    <section class="bloc-contact">
+      <h2>Contact</h2>
+      <Contact />
+    </section>
+  </div>
+</Site>
+
+<script>
+  const apercus = document.querySelectorAll<HTMLElement>('[data-apercu]');
+  for (const a of document.querySelectorAll<HTMLElement>('[data-projet]')) {
+    const montrer = () =>
+      apercus.forEach((i) => i.toggleAttribute('data-actif', i.dataset.apercu === a.dataset.projet));
+    a.addEventListener('pointerenter', montrer);
+    a.addEventListener('focus', montrer);
+  }
+</script>

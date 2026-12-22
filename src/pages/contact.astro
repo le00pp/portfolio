@@ -1,0 +1,14 @@
+---
+import Contact from '../components/Contact.astro';
+import Site from '../layouts/Site.astro';
+import { lirePage } from '../lib/contenu';
+
+const { data } = await lirePage('contact');
+---
+
+<Site titre={data.titre}>
+  <div class="page">
+    <h1>{data.titre}</h1>
+    <div class="bloc-contact" style="margin-top:0"><Contact /></div>
+  </div>
+</Site>

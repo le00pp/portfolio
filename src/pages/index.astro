@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import { lien, lirePage, lireProjets } from '../lib/contenu';
+
+const { data: site } = await lirePage('site');
+const projets = await lireProjets();
+const vedettes = projets.filter((p) => p.data.vedette);
+const affiches = vedettes.length ? vedettes : projets;
+---
+
+<Site>
+  <h1 class="hors-ecran">{site.nom ?? site.titre}</h1>
+  <div class="vedettes">
+    {
+      affiches.map((p, i) => (
+        <article class="vedette">
+          <a href={lien(`/projets/${p.id}/`)}>
+            <div class="image">
+              <Image
+                src={p.couverture.image}
+                alt=""
+                widths={[640, 1080, 1600, 2400]}
+                sizes={i === 0 ? '100vw' : '(max-width: 760px) 100vw, 58vw'}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+              />
+            </div>
+            <div class="legende">
+              <h2 class="grand">{p.data.titre}</h2>
+              <p>{p.data.resume}</p>
+              <p class="meta">{[p.data.lieu, p.annee].filter(Boolean).join(', ')}</p>
+            </div>
+          </a>
+        </article>
+      ))
+    }
+  </div>
+  <p class="suite"><a class="grand souligne" href={lien('/projets/')}>Tous les projets</a></p>
+</Site>

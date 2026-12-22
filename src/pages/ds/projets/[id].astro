@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Console from '../../../layouts/Console.astro';
+import { dateLongue, lien, lireProjets, type Projet } from '../../../lib/contenu';
+
+export async function getStaticPaths() {
+  return (await lireProjets()).map((projet) => ({ params: { id: projet.id }, props: { projet } }));
+}
+
+interface Props {
+  projet: Projet;
+}
+const { projet } = Astro.props;
+const { titre, date, lieu, resume, credits } = projet.data;
+const { Content } = await render(projet.entree);
+const photos = [projet.couverture, ...projet.photos.filter((p) => p !== projet.couverture)];
+---
+
+<Console titre={titre} description={resume} retour={lien('/ds/projets/')}>
+  <Fragment slot="haut">
+    {
+      photos.map((p, i) => (
+        <div class="apercu photo entiere" data-photo hidden={i > 0}>
+          <Image
+            src={p.image}
+            alt={`${titre}, photo ${i + 1}`}
+            widths={[640, 1200, 1800]}
+            sizes="(max-width: 760px) 100vw, 720px"
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        </div>
+      ))
+    }
+  </Fragment>
+
+  <div class="pellicule">
+    {
+      photos.map((p, i) => (
+        <button type="button" aria-label={`Afficher la photo ${i + 1}`} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <Image src={p.image} alt="" width={200} height={200} fit="cover" />
+        </button>
+      ))
+    }
+  </div>
+  <h1>{titre}</h1>
+  <div class="texte"><Content /></div>
+  <dl class="faits">
+    <div><dt>Date</dt><dd>{dateLongue(date)}</dd></div>
+    {lieu && <div><dt>Lieu</dt><dd>{lieu}</dd></div>}
+    {credits.map((c) => <div><dt>{c.role}</dt><dd>{c.nom}</dd></div>)}
+  </dl>
+</Console>
+
+<script>
+  const photos = document.querySelectorAll<HTMLElement>('[data-photo]');
+  const boutons = [...document.querySelectorAll<HTMLButtonElement>('.pellicule button')];
+  let actuelle = 0;
+
+  function montrer(n: number) {
+    actuelle = (n + photos.length) % photos.length;
+    photos.forEach((p, i) => (p.hidden = i !== actuelle));
+    boutons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === actuelle)));
+    // Load this photo and its neighbours now, so the next one appears at once.
+    for (const pas of [0, 1, -1]) {
+      const img = photos[(actuelle + pas + photos.length) % photos.length].querySelector('img');
+      if (img) img.loading = 'eager';
+    }
+  }
+  montrer(0);
+  boutons.forEach((b, i) => b.addEventListener('click', () => montrer(i)));
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowRight') montrer(actuelle + 1);
+    if (e.key === 'ArrowLeft') montrer(actuelle - 1);
+  });
+</script>

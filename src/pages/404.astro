@@ -1,0 +1,11 @@
+---
+import Site from '../layouts/Site.astro';
+import { lien } from '../lib/contenu';
+---
+
+<Site titre="Page introuvable">
+  <div class="page">
+    <h1>Page introuvable</h1>
+    <p>Cette page n'existe pas ou a changé d'adresse. <a class="souligne" href={lien('/projets/')}>Voir tous les projets</a></p>
+  </div>
+</Site>

@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import { dateLongue, lien, lireProjets, type Projet } from '../../lib/contenu';
+
+export async function getStaticPaths() {
+  const projets = await lireProjets();
+  return projets.map((projet, i) => ({
+    params: { id: projet.id },
+    props: { projet, suivant: projets.length > 1 ? projets[(i + 1) % projets.length] : undefined },
+  }));
+}
+
+interface Props {
+  projet: Projet;
+  suivant?: Projet;
+}
+const { projet, suivant } = Astro.props;
+const { titre, date, lieu, resume, credits } = projet.data;
+const { Content } = await render(projet.entree);
+const galerie = projet.photos.filter((p) => p !== projet.couverture);
+---
+
+<Site titre={titre} description={resume}>
+  <div class="heros">
+    <Image
+      src={projet.couverture.image}
+      alt={`${titre}, photo de couverture`}
+      widths={[640, 1080, 1600, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <div class="fiche">
+    <h1>{titre}</h1>
+    <div class="texte"><Content /></div>
+    <dl class="faits">
+      <div><dt>Date</dt><dd>{dateLongue(date)}</dd></div>
+      {lieu && <div><dt>Lieu</dt><dd>{lieu}</dd></div>}
+      {credits.map((c) => <div><dt>{c.role}</dt><dd>{c.nom}</dd></div>)}
+    </dl>
+  </div>
+  <ul class="galerie">
+    {
+      galerie.map((p, i) => (
+        <li style={`--ratio:${(p.image.width / p.image.height).toFixed(3)}`}>
+          <Image
+            src={p.image}
+            alt={`${titre}, photo ${i + 2}`}
+            widths={[480, 900, 1400, 2000]}
+            sizes="(max-width: 760px) 100vw, 60vw"
+          />
+        </li>
+      ))
+    }
+  </ul>
+  {
+    suivant && (
+      <nav class="suivant" aria-label="Projet suivant">
+        <p class="meta">Projet suivant</p>
+        <a class="grand" href={lien(`/projets/${suivant.id}/`)}>
+          {suivant.data.titre}
+        </a>
+      </nav>
+    )
+  }
+</Site>

@@ -1,0 +1,19 @@
+---
+// Top screen of an app: its icon, name and one line of text.
+import Icone from './Icone.astro';
+import { teintes, type App } from './apps';
+
+interface Props {
+  app: App;
+  titre: string;
+  texte?: string;
+  niveau?: 'h1' | 'h2';
+}
+const { app, titre, texte, niveau: Titre = 'h1' } = Astro.props;
+---
+
+<div class="apercu" style={`--teinte:${teintes[app]}`}>
+  <div class="pastille"><Icone nom={app} /></div>
+  <Titre>{titre}</Titre>
+  {texte && <p>{texte}</p>}
+</div>

@@ -1,0 +1,15 @@
+---
+import { render } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import { lirePage } from '../lib/contenu';
+
+const page = await lirePage('a-propos');
+const { Content } = await render(page);
+---
+
+<Site titre={page.data.titre}>
+  <div class="page">
+    <h1>{page.data.titre}</h1>
+    <div class="texte"><Content /></div>
+  </div>
+</Site>

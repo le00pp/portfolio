@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import Enseigne from '../../../components/ds/Enseigne.astro';
+import Console from '../../../layouts/Console.astro';
+import { lien, lireProjets } from '../../../lib/contenu';
+
+const projets = await lireProjets();
+const nombre = `${projets.length} ${projets.length > 1 ? 'séries' : 'série'}`;
+---
+
+<Console titre="Projets">
+  <Enseigne slot="haut" app="projets" titre="Projets" texte={nombre} />
+  <ul class="liste">
+    {
+      projets.map((p) => (
+        <li>
+          <a href={lien(`/ds/projets/${p.id}/`)}>
+            <Image src={p.couverture.image} alt="" width={252} height={189} fit="cover" />
+            <div>
+              <h2>{p.data.titre}</h2>
+              <p class="meta">{[p.data.lieu, p.annee].filter(Boolean).join(', ')}</p>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Console>

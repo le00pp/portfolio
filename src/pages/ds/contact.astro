@@ -1,0 +1,13 @@
+---
+import Contact from '../../components/Contact.astro';
+import Enseigne from '../../components/ds/Enseigne.astro';
+import Console from '../../layouts/Console.astro';
+import { lirePage } from '../../lib/contenu';
+
+const { data } = await lirePage('contact');
+---
+
+<Console titre={data.titre}>
+  <Enseigne slot="haut" app="contact" titre={data.titre} />
+  <Contact />
+</Console>

@@ -1,0 +1,143 @@
+---
+import { Image } from 'astro:assets';
+import Enseigne from '../../components/ds/Enseigne.astro';
+import Icone from '../../components/ds/Icone.astro';
+import { teintes, type App } from '../../components/ds/apps';
+import Console from '../../layouts/Console.astro';
+import { lien, lirePage, lireProjets } from '../../lib/contenu';
+
+const projets = await lireProjets();
+const { data: site } = await lirePage('site');
+
+const apps: { id: App; titre: string; texte: string; url: string }[] = [
+  { id: 'projets', titre: 'Projets', texte: 'Toutes les séries photo', url: lien('/ds/projets/') },
+  { id: 'materiel', titre: 'Matériel', texte: 'Boîtiers, objectifs et logiciels', url: lien('/ds/materiel/') },
+  { id: 'contact', titre: 'Contact', texte: 'E-mail et réseaux', url: lien('/ds/contact/') },
+  { id: 'a-propos', titre: 'À propos', texte: 'Qui prend ces photos', url: lien('/ds/a-propos/') },
+  { id: 'site', titre: 'Site', texte: 'Le portfolio en pleine page', url: lien('/') },
+];
+// Empty slots, so the grid always looks like a console menu.
+const vides = Math.max(0, 24 - apps.length - projets.length);
+---
+
+<Console>
+  <Fragment slot="haut">
+    {
+      apps.map((a, i) => (
+        <div data-apercu={a.id} hidden={i > 0}>
+          <Enseigne app={a.id} titre={a.titre} texte={a.texte} niveau="h2" />
+        </div>
+      ))
+    }
+    {
+      projets.map((p) => (
+        <div data-apercu={`p-${p.id}`} hidden>
+          <div class="apercu photo">
+            <Image src={p.couverture.image} alt="" widths={[640, 1200]} sizes="(max-width: 760px) 100vw, 720px" />
+            <div class="plaque">
+              <h2>{p.data.titre}</h2>
+              <p class="meta">{[p.data.lieu, p.annee].filter(Boolean).join(', ')}</p>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </Fragment>
+
+  <h1 hidden>{site.nom ?? site.titre}</h1>
+  <div class="grille">
+    {
+      apps.map((a) => (
+        <a class="tuile" href={a.url} data-tuile={a.id} style={`--teinte:${teintes[a.id]}`}>
+          <div class="pastille">
+            <Icone nom={a.id} />
+          </div>
+          <span>{a.titre}</span>
+        </a>
+      ))
+    }
+    {
+      projets.map((p) => (
+        <a class="tuile" href={lien(`/ds/projets/${p.id}/`)} data-tuile={`p-${p.id}`}>
+          <div class="pastille" style="--teinte:#9aa4ad">
+            <Image src={p.couverture.image} alt="" width={240} height={240} fit="cover" />
+          </div>
+          <span>{p.data.titre}</span>
+        </a>
+      ))
+    }
+    {Array.from({ length: vides }, () => <div class="vide" />)}
+  </div>
+
+  <a slot="commandes" href={lien('/ds/projets/')} data-ouvrir>Ouvrir</a>
+</Console>
+
+<script>
+  const grille = document.querySelector<HTMLElement>('.grille')!;
+  const tuiles = [...document.querySelectorAll<HTMLAnchorElement>('[data-tuile]')];
+  const apercus = [...document.querySelectorAll<HTMLElement>('[data-apercu]')];
+  const ouvrir = document.querySelector<HTMLAnchorElement>('[data-ouvrir]')!;
+  const memoire = 'ds-tuile';
+  let choisie = tuiles[0];
+
+  function choisir(tuile: HTMLAnchorElement) {
+    choisie = tuile;
+    tuiles.forEach((t) => t.toggleAttribute('data-choisi', t === tuile));
+    // Tiles and previews are in the same order. Load the photo and its neighbours now.
+    const n = tuiles.indexOf(tuile);
+    apercus.forEach((a, i) => {
+      a.hidden = i !== n;
+      const img = a.querySelector<HTMLImageElement>('.photo img');
+      if (img && Math.abs(i - n) <= 1) img.loading = 'eager';
+    });
+    ouvrir.href = tuile.href;
+    try {
+      sessionStorage.setItem(memoire, tuile.dataset.tuile!);
+    } catch {
+      // Storage can be blocked; the menu then starts on the first app.
+    }
+  }
+
+  // Touch: the first tap selects, the second one opens. Mouse: hover selects, click opens.
+  let premierAppui = false;
+  for (const t of tuiles) {
+    t.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && choisir(t));
+    t.addEventListener('pointerdown', (e) => (premierAppui = e.pointerType === 'touch' && t !== choisie));
+    t.addEventListener('focus', () => !premierAppui && choisir(t));
+    t.addEventListener('click', (e) => {
+      if (premierAppui) e.preventDefault();
+      premierAppui = false;
+      choisir(t);
+    });
+  }
+
+  addEventListener('keydown', (e) => {
+    const rangs = Number(getComputedStyle(grille).getPropertyValue('--rangs')) || 3;
+    const pas = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -rangs, ArrowRight: rangs }[e.key];
+    if (!pas || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    const suivante = tuiles[tuiles.indexOf(choisie) + pas] ?? choisie;
+    choisir(suivante);
+    suivante.focus();
+  });
+
+  grille.addEventListener(
+    'wheel',
+    (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      grille.scrollLeft += e.deltaY;
+    },
+    { passive: false },
+  );
+
+  let derniere: string | null = null;
+  try {
+    derniere = sessionStorage.getItem(memoire);
+  } catch {
+    // Same as above.
+  }
+  const depart = tuiles.find((t) => t.dataset.tuile === derniere) ?? choisie;
+  choisir(depart);
+  depart.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+</script>

@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/archivo/standard.css';
+import '../styles/site.css';
+import { lien, lirePage } from '../lib/contenu';
+
+interface Props {
+  titre?: string;
+  description?: string;
+}
+const { data: site } = await lirePage('site');
+const nom = site.nom ?? site.titre;
+const { titre, description = site.accroche } = Astro.props;
+
+const menu = [
+  { nom: 'Index', url: lien('/projets/') },
+  { nom: 'Matériel', url: lien('/materiel/') },
+  { nom: 'À propos', url: lien('/a-propos/') },
+  { nom: 'Contact', url: lien('/contact/') },
+];
+const ici = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{titre ? `${titre} · ${nom}` : nom}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/svg+xml" href={lien('/favicon.svg')} />
+  </head>
+  <body>
+    <header class="tete">
+      <a class="nom" href={lien('/')}>{nom}</a>
+      <nav aria-label="Menu principal">
+        <ul>
+          {
+            menu.map((m) => (
+              <li>
+                <a href={m.url} aria-current={ici === m.url ? 'page' : undefined}>
+                  {m.nom}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="pied">
+      <a href={lien('/contact/')}>Contact</a>
+      <a href={lien('/ds/')}>Voir la version console</a>
+    </footer>
+  </body>
+</html>

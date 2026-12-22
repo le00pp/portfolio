@@ -1,0 +1,406 @@
+/* Site 2. Change these values to restyle the console. */
+:root {
+  color-scheme: light;
+  --coque: #1b97a6;
+  --coque-ombre: #0f6b78;
+  --cadre: #10262b;
+  --papier: #f3f6f7;
+  --encre: #22323a;
+  --gris: #586a73;
+  --choix: #ff8a1f;
+  --ecart: clamp(8px, 2vmin, 22px);
+  --rangs: 3;
+  --h: calc((100dvh - 3 * var(--ecart)) / 2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ecart);
+  padding: var(--ecart);
+  overflow: hidden;
+  background: linear-gradient(var(--coque) 0 50%, var(--coque-ombre) 50% calc(50% + 3px), var(--coque) calc(50% + 3px));
+  color: var(--encre);
+  font: 500 16px/1.5 'M PLUS Rounded 1c', 'Trebuchet MS', sans-serif;
+}
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+}
+h1,
+h2 {
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+img {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+
+.ecran {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: var(--h);
+  overflow: hidden;
+  border: clamp(5px, 1vmin, 10px) solid var(--cadre);
+  border-radius: 14px;
+  background: var(--papier);
+}
+.haut {
+  width: min(100%, calc(var(--h) * 5 / 3));
+}
+.bas {
+  width: min(100%, calc(var(--h) * 4 / 3));
+}
+
+/* Top screen */
+.etat {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 14px;
+  background: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.etat span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.apercu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: linear-gradient(#fff, color-mix(in srgb, var(--teinte, #9aa4ad) 38%, #fff));
+}
+.apercu h1,
+.apercu h2 {
+  font-size: clamp(24px, 4.6vmin, 40px);
+}
+.apercu p {
+  max-width: 44ch;
+}
+.apercu .pastille {
+  width: clamp(72px, 17vmin, 150px);
+  margin-bottom: 4px;
+}
+.apercu.photo {
+  padding: 0;
+  background: #0b1214;
+}
+.apercu.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.apercu.entiere img {
+  object-fit: contain;
+}
+.apercu.photo .plaque {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 16px 10px;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+}
+
+/* App icon: a rounded tile in the app's own colour */
+.pastille {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: linear-gradient(color-mix(in srgb, var(--teinte) 72%, #fff), var(--teinte));
+  overflow: hidden;
+}
+.pastille svg {
+  width: 72%;
+  height: 72%;
+}
+.pastille img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Bottom screen */
+.contenu {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px;
+}
+.commandes {
+  display: flex;
+  background: #fff;
+  border-top: 2px solid #cdd7db;
+}
+.commandes a {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.commandes a + a {
+  border-left: 2px solid #cdd7db;
+}
+.commandes a:hover {
+  background: #e3f3f5;
+}
+:focus-visible {
+  outline: 4px solid var(--choix);
+  outline-offset: -4px;
+}
+
+/* Home grid: fills column by column and scrolls sideways */
+.contenu:has(> .grille) {
+  padding: 0;
+  overflow: hidden;
+}
+.grille {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rangs), minmax(0, 1fr));
+  grid-auto-columns: max-content;
+  gap: 10px;
+  height: 100%;
+  padding: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.grille > * {
+  position: relative;
+  aspect-ratio: 1;
+  height: 100%;
+  border-radius: 16px;
+}
+.vide {
+  border: 3px solid #dbe3e6;
+  background: #e9eef0;
+}
+.tuile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 2px 6px;
+  background: #fff;
+  box-shadow: 0 2px 0 #c3ced3;
+  text-decoration: none;
+}
+.tuile .pastille {
+  flex: 1;
+  min-height: 0;
+}
+.tuile span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.tuile[data-choisi] {
+  outline: 4px solid var(--choix);
+  outline-offset: 0;
+}
+
+/* Lists and text pages */
+.liste {
+  display: grid;
+  gap: 10px;
+}
+.liste a {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 0 #c3ced3;
+  text-decoration: none;
+}
+.liste img {
+  width: 84px;
+  height: 63px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.liste a:hover,
+.liste a:focus-visible {
+  outline: 4px solid var(--choix);
+}
+.liste h2 {
+  font-size: 18px;
+}
+.meta {
+  color: var(--gris);
+  font-size: 14px;
+}
+.texte p + p {
+  margin-top: 0.8em;
+}
+.pellicule {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.pellicule button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #dbe3e6;
+  cursor: pointer;
+}
+.pellicule img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pellicule button[aria-pressed='true'] {
+  outline: 4px solid var(--choix);
+}
+.faits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 16px;
+}
+.faits dt {
+  color: var(--gris);
+  font-size: 14px;
+}
+.email {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 20px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.contact-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 8px;
+}
+.contact-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.materiel {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.materiel section {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 0 #c3ced3;
+}
+.materiel h2 {
+  font-size: 18px;
+}
+.materiel li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-top: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tuile .pastille {
+    transition: transform 0.15s;
+  }
+  .tuile[data-choisi] .pastille {
+    transform: scale(1.05);
+  }
+}
+
+/* Phone held upright: the bottom screen takes the space that is left */
+@media (max-aspect-ratio: 4/5) {
+  :root {
+    --rangs: 4;
+  }
+  .haut {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 3;
+    flex: none;
+  }
+  .bas {
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* Phone held sideways: both screens side by side */
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  body {
+    flex-direction: row;
+    background: var(--coque);
+  }
+  .haut,
+  .bas {
+    flex: 1;
+    width: auto;
+    height: 100%;
+  }
+}
